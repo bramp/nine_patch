@@ -40,8 +40,11 @@ void main(List<String> arguments) async {
   final args = parser.parse(arguments);
 
   if (args.rest.isEmpty || (args['help'] as bool)) {
-    print('Usage: nine_patcher <path to 9-patch image> [output directory]');
-    print(parser.usage);
+    stdout
+      ..writeln(
+        'Usage: nine_patcher <path to 9-patch image> [output directory]',
+      )
+      ..writeln(parser.usage);
 
     return;
   }
@@ -49,8 +52,8 @@ void main(List<String> arguments) async {
   final input = path.absolute(args.rest[0]);
   final output = args.rest.length == 2 ? args.rest[1] : path.dirname(input);
 
-  if (!await Directory(output).exists()) {
-    print('Output directory "$output" does not exist.');
+  if (!Directory(output).existsSync()) {
+    stdout.writeln('Output directory "$output" does not exist.');
     return;
   }
 
@@ -59,7 +62,7 @@ void main(List<String> arguments) async {
   // Decode the image file at the given path
   final image = await decodeImageFile(input);
   if (image == null) {
-    print('Unable to decode image "$input".');
+    stdout.writeln('Unable to decode image "$input".');
     return;
   }
 
@@ -75,22 +78,22 @@ void main(List<String> arguments) async {
   // Now save the naked image, and metadata
   if (args['image'] as bool) {
     if (path.equals(input, outputImage)) {
-      print('Input and output filenames are the same.');
+      stdout.writeln('Input and output filenames are the same.');
       return;
     }
 
-    print('Writing image to "$outputImage".');
+    stdout.writeln('Writing image to "$outputImage".');
     final success = await encodeImageFile(outputImage, np.image);
     if (!success) {
       // TODO(bramp): Get better errors :/
-      print('Unable to encode image "$outputImage".');
+      stdout.writeln('Unable to encode image "$outputImage".');
       return;
     }
   }
 
   if (args['metadata'] as bool) {
     final outputJson = path.setExtension(outputImage, '.9.json');
-    print('Writing metadata to "$outputJson".');
+    stdout.writeln('Writing metadata to "$outputJson".');
     final file = File(outputJson);
     await file.writeAsString(jsonEncode(np.metadata));
   }
